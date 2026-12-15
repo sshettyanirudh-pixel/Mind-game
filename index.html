@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mind Games Zone</title>
+<meta name="claude:search" content="A colorful swipeable website with two panels, like switching between shorts and videos. One panel is a mind reader that guesses a number from 1 to 63. The other is a timed IQ test with visual pattern matrix puzzles, number series and logic questions, giving an estimated IQ score.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#fff3e0;--bg2:#e1f5fe;--card:#ffffff;--text:#2b2145;--muted:#6b5f8a;--a:#ff4d8d;--b:#7c4dff;--c:#00bfa5;--d:#ffb300;--line:#e6dcff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1b1035;--bg2:#0b2540;--card:#271a4a;--text:#f4efff;--muted:#b9aedd;--line:#3d2d6b}}
+:root[data-theme="dark"]{--bg1:#1b1035;--bg2:#0b2540;--card:#271a4a;--text:#f4efff;--muted:#b9aedd;--line:#3d2d6b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:linear-gradient(135deg,var(--bg1),var(--bg2));background-color:var(--bg1);min-height:100vh;overflow-x:hidden}
+header{text-align:center;padding:18px 16px 4px}
+h1{margin:0;font-size:clamp(1.7rem,6vw,2.6rem);background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;max-width:640px;margin:10px auto 0;padding:0 16px;gap:8px}
+.tab{flex:1;background:var(--card);color:var(--text);border:2px solid var(--line);padding:10px;border-radius:14px;font-weight:700}
+.tab.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border-color:transparent}
+.hint{text-align:center;color:var(--muted);font-size:.8rem;margin:8px 0 0}
+.view{max-width:640px;margin:0 auto;overflow:hidden}
+.track{display:flex;width:400%;transition:transform .35s ease}
+.panel{width:25%;padding:10px 16px 28px}
+.panel.off{height:1px;overflow:hidden;padding:0}
+section{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(124,77,255,.18);border-top:8px solid var(--c)}
+#iq section{border-top-color:var(--a)}
+h2{margin:0 0 4px;font-size:1.35rem}
+.sub{color:var(--muted);margin:0 0 12px;font-size:.92rem}
+.q{font-size:1.1rem;font-weight:600;margin:8px 0 12px}
+.opts{display:grid;gap:10px}
+.opts.vis{grid-template-columns:repeat(3,1fr)}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 14px;color:#fff;font-weight:600;background:var(--b);transition:transform .12s}
+button:hover{transform:scale(1.03)}
+.opt{background:var(--card);color:var(--text);border:2px solid var(--line);text-align:left}
+.vis .opt{padding:6px;text-align:center}
+.opt:hover{border-color:var(--a)}
+.opt.good{background:#2ecc71;color:#fff;border-color:#2ecc71}
+.opt.bad{background:#ff5252;color:#fff;border-color:#ff5252}
+.big{background:linear-gradient(90deg,var(--a),var(--d));width:100%;margin-top:10px}
+.big.g{background:linear-gradient(90deg,var(--c),var(--b))}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--d));transition:width .3s}
+.note{font-size:.88rem;color:var(--muted);margin-top:8px;min-height:1.3em}
+.res{text-align:center}
+.res .n{font-size:3.2rem;font-weight:800;color:var(--a)}
+.cat{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.9rem;text-align:left}.cat b{width:70px}.cat .bar{flex:1;margin:0}
+.cardgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:12px 0}
+.cardgrid span{background:var(--line);border-radius:7px;text-align:center;padding:4px 0;font-size:.8rem;font-weight:700}
+.row{display:flex;gap:10px}.row button{flex:1}
+.no{background:#ff5252}.yes{background:#2ecc71}
+.crystal{font-size:3rem;text-align:center}
+.mat{display:block;margin:0 auto 12px;width:100%;max-width:250px}
+@keyframes bg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes pop{0%{transform:scale(.3) rotate(-25deg)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+body{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg1));background-size:300% 300%;animation:bg 12s ease infinite}
+h1{background-size:200% 100%;animation:bg 5s ease infinite}
+.tab{padding:8px 2px;font-size:.78rem}
+#p2 section{border-top-color:var(--d)}#p3 section{border-top-color:var(--b)}
+.score{display:flex;justify-content:space-around;font-size:1.2rem;font-weight:800;margin:8px 0}
+.faces{display:flex;align-items:center;justify-content:space-around;font-size:4rem;margin:8px 0}.faces div:nth-child(2){font-size:1.2rem;color:var(--muted)}
+.pop{animation:pop .4s}
+.rb button{font-size:2rem;padding:10px}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.cell{aspect-ratio:1;border-radius:14px;background:var(--line);padding:0}
+.cell.lit{background:linear-gradient(135deg,#ff4d8d,#ffb300);box-shadow:0 0 20px #ffb300}
+.cell.ok{background:#2ecc71}.cell.bad{background:#ff5252}
+body{background:linear-gradient(135deg,#ff4d8d,#7c4dff,#00bfa5,#ffb300,#ff4d8d);background-size:400% 400%;animation:bg 14s ease infinite}
+h1{background:none;color:#fff;-webkit-text-fill-color:#fff;animation:none;text-shadow:0 0 10px #fff,0 0 26px #ff4d8d,0 0 44px #7c4dff}
+header p,.hint{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.bp{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:20px;background:rgba(0,0,0,.35);color:#fff;font-weight:700}
+header,.tabs,.view,.hint{position:relative;z-index:1}
+section{border:3px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,#ff4d8d,#ffb300,#00bfa5,#7c4dff,#ff4d8d) border-box;background-size:100% 100%,300% 300%;animation:bg 6s linear infinite;box-shadow:0 0 30px rgba(255,255,255,.4),0 10px 30px rgba(124,77,255,.4)}
+#iq section,#p2 section,#p3 section{border-top-color:transparent}
+.tab.on{box-shadow:0 0 16px #fff}
+.fl{position:fixed;bottom:-60px;font-size:28px;opacity:.75;pointer-events:none;z-index:0;animation:fl linear infinite}
+@keyframes fl{to{transform:translateY(-115vh) rotate(360deg)}}
+.cf{position:fixed;top:-40px;font-size:26px;z-index:9;pointer-events:none;animation:cf 2s ease-in forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<header>
+<h1>🌀🧠 Mind Games Zone 🧠🌀</h1>
+<p>4 games! Swipe left and right to switch</p>
+</header>
+<div class="tabs">
+<button class="tab on" onclick="slide(0)">🔮 Mind</button>
+<button class="tab" onclick="slide(1)">🧠 IQ</button>
+<button class="tab" onclick="slide(2)">✊ RPS</button>
+<button class="tab" onclick="slide(3)">🧩 Grid</button>
+</div>
+<div class="view" id="view">
+<div class="track" id="track">
+<div class="panel" id="p0">
+<section>
+<h2>🔮 Mind Reader</h2>
+<p class="sub">I will guess the number in your head. No cheating!</p>
+<div id="mbox"></div>
+</section>
+</div>
+<div class="panel off" id="p1">
+<section id="iq">
+<h2>🧠 IQ Test</h2>
+<p class="sub">12 timed questions, different every round! Visual patterns, numbers, logic and words. Harder questions score more.</p>
+<div id="iqbox"></div>
+</section>
+</div>
+<div class="panel off" id="p2">
+<section>
+<h2>✊✋✌️ Rock Paper Scissors</h2>
+<p class="sub">Beat the robot! First to 5 points wins.</p>
+<div class="score"><span>😎 You: <b id="ry">0</b></span><span>🤖 Robot: <b id="rbt">0</b></span></div>
+<div class="faces"><div id="rh">❔</div><div>VS</div><div id="rb">❔</div></div>
+<div class="row rb"><button onclick="rps(0)">✊</button><button onclick="rps(1)">✋</button><button onclick="rps(2)">✌️</button></div>
+<div class="note" id="rm" style="text-align:center">Pick your move!</div>
+<button class="big" id="rr" style="display:none" onclick="rpsReset()">Play again 🔁</button>
+</section>
+</div>
+<div class="panel off" id="p3">
+<section>
+<h2>🧩 Grid Memory (Hard)</h2>
+<p class="sub">Tiles glow for a moment. Remember them, then tap them all. More tiles every level. You have 3 lives!</p>
+<div class="pads" id="pads"></div>
+<div class="note" id="sm" style="text-align:center">Press Start to play</div>
+<button class="big g" onclick="gStart()">Start 🧩</button>
+</section>
+</div>
+</div>
+</div>
+<p class="hint">← swipe or use the tabs →</p>
+<p class="hint">Made with 🧠💖🌈 Have fun!</p>
+<script>
+// ---------- SLIDER ----------
+var cur=0;
+function slide(n){
+if(n<0||n>3)return;
+var old=cur;cur=n;
+document.getElementById("track").style.transform="translateX("+(-25*n)+"%)";
+document.querySelectorAll(".tab").forEach(function(t,k){t.classList.toggle("on",k===n)});
+document.getElementById("p"+n).classList.remove("off");
+if(old!==n)setTimeout(function(){document.getElementById("p"+old).classList.add("off")},380);
+window.scrollTo(0,0);
+}
+var sx=0,sy=0,v=document.getElementById("view");
+v.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+v.addEventListener("touchend",function(e){
+var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy))slide(cur+(dx<0?1:-1));
+},{passive:true});
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")slide(cur+1);if(e.key==="ArrowLeft")slide(cur-1)});
+
+// ---------- MIND READER ----------
+var cards=[],ci=0,total=0;
+function mStart(){
+document.getElementById("mbox").innerHTML='<div class="crystal">🔮</div><p class="res">Think of any number from <b>1 to 63</b>. Keep it secret! I will show you 6 cards. Tell me if your number is on each one.</p><button class="big g" onclick="mBegin()">I am ready! 🧠</button>';
+}
+function mBegin(){
+cards=[];
+for(var b=0;b<6;b++){var a=[];for(var n=1;n<64;n++){if(n&(1<<b))a.push(n)}cards.push({bit:1<<b,nums:a})}
+cards.sort(function(){return Math.random()-.5});
+ci=0;total=0;mCard();
+}
+function mCard(){
+if(ci>=6){mDone();return}
+var h='<div class="bar"><i style="width:'+(ci/6*100)+'%;background:linear-gradient(90deg,var(--c),var(--b))"></i></div><div class="note">Card '+(ci+1)+' of 6</div><div class="q">Is your number on this card?</div><div class="cardgrid">';
+cards[ci].nums.forEach(function(n){h+='<span>'+n+'</span>'});
+h+='</div><div class="row"><button class="yes" onclick="mAns(1)">Yes ✅</button><button class="no" onclick="mAns(0)">No ❌</button></div>';
+document.getElementById("mbox").innerHTML=h;
+}
+function mAns(y){if(y)total+=cards[ci].bit;ci++;mCard()}
+function mDone(){award(2);
+var h='<div class="res"><div class="crystal">🔮✨</div>';
+if(total===0)h+='<div>You said no to everything! Pick a number from 1 to 63 and try again 😜</div>';
+else h+='<div>Your number is...</div><div class="n" style="color:var(--c)">'+total+'</div><p>Did I read your mind? 😎</p>';
+h+='<button class="big g" onclick="mStart()">Play again 🔁</button><p class="note">Secret: every card is a binary bit. I just add the first number of each card where you said yes!</p></div>';
+document.getElementById("mbox").innerHTML=h;
+}
+mStart();
+
+// ---------- VISUAL PUZZLES ----------
+var COL=["#ff4d8d","#7c4dff","#00bfa5"],SH=["circle","square","triangle","diamond","arrow"];
+var POS={1:[[30,30]],2:[[19,30],[41,30]],3:[[30,17],[18,41],[42,41]],4:[[19,19],[41,19],[19,41],[41,41]],5:[[17,17],[43,17],[30,30],[17,43],[43,43]]};
+function cellG(o){
+var col=COL[o.c],r=o.n==1?17:o.n==2?11:8,g="";
+POS[o.n].forEach(function(p){var sh;
+if(o.s=="circle")sh='<circle r="'+r+'"/>';
+else if(o.s=="square")sh='<rect x="'+-r+'" y="'+-r+'" width="'+2*r+'" height="'+2*r+'"/>';
+else if(o.s=="triangle")sh='<polygon points="0,'+-r+' '+r+','+r+' '+-r+','+r+'"/>';
+else if(o.s=="diamond")sh='<polygon points="0,'+-r+' '+r+',0 0,'+r+' '+-r+',0"/>';
+else sh='<polygon points="0,'+-r+' '+r+',0 '+r*.4+',0 '+r*.4+','+r+' '+-r*.4+','+r+' '+-r*.4+',0 '+-r+',0"/>';
+g+='<g transform="translate('+p[0]+' '+p[1]+') rotate('+o.r+')" fill="'+(o.f?col:"none")+'" stroke="'+col+'" stroke-width="3" stroke-linejoin="round">'+sh+'</g>'});
+return g}
+var DEF={s:"circle",n:1,c:0,f:1,r:0};
+function mk(o){var x={};for(var k in DEF)x[k]=o[k]!==undefined?o[k]:DEF[k];return x}
+var PZ=[
+{d:1,f:function(r,c){return{s:SH[r],n:c+1}}},
+{d:1,f:function(r,c){return{s:SH[c],c:(r+c)%3}}},
+{d:1,f:function(r,c){return{s:"arrow",r:(r+c)*45,c:1}}},
+{d:2,f:function(r,c){return{s:SH[r],f:(r+c)%2==0?1:0,c:2}}},
+{d:2,f:function(r,c){return{s:SH[c],n:r+1,c:1}}},
+{d:3,f:function(r,c){var a=[[1,1],[2,1],[1,3]][r];return{s:"diamond",n:c<2?a[c]:a[0]+a[1]}}},
+{d:3,f:function(r,c){return{s:SH[(r+c)%3],c:r}}},
+{d:3,f:function(r,c){return{s:SH[(r+c)%3],n:c+1,c:2,f:0}}},
+{d:2,f:function(r,c){return{s:SH[c],n:3-r,c:2-c}}},
+{d:3,f:function(r,c){return{s:"arrow",r:c*90+r*45,c:r,f:c%2}}}
+];
+function svgCell(o,s){return '<svg viewBox="0 0 60 60" width="'+s+'" height="'+s+'">'+cellG(o)+'</svg>'}
+function build(p){
+var m='<svg class="mat" viewBox="0 0 210 210" color="currentColor">',ans;
+for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+m+='<g transform="translate('+c*70+' '+r*70+')"><rect x="2" y="2" width="66" height="66" rx="8" fill="none" stroke="currentColor" stroke-opacity="'+(r==2&&c==2?".7":".25")+'"'+(r==2&&c==2?' stroke-dasharray="5 4"':"")+'/>';
+if(r==2&&c==2){ans=mk(p.f(r,c));m+='<text x="35" y="46" text-anchor="middle" font-size="34" font-weight="700" fill="currentColor">?</text>'}
+else m+='<g transform="translate(5 5)">'+cellG(mk(p.f(r,c)))+'</g>';
+m+='</g>'}
+m+='</svg>';
+var o=ans,alt=SH[(SH.indexOf(o.s)+1)%5],alt2=SH[(SH.indexOf(o.s)+2)%5];
+var mods=[{s:alt},{n:o.n<4?o.n+1:o.n-1},{c:(o.c+1)%3},{f:1-o.f},{r:o.r+90},{s:alt2,c:(o.c+2)%3}];
+var opts=[{h:svgCell(o,64),ok:1}];
+mods.forEach(function(md){var x=mk(o);for(var k in md)x[k]=md[k];opts.push({h:svgCell(x,64),ok:0})});
+opts=opts.sort(function(){return Math.random()-.5}).slice(0,6);
+if(!opts.some(function(z){return z.ok}))opts[0]={h:svgCell(o,64),ok:1};
+return{c:"Pattern",d:p.d,t:45,mat:m,cur:opts,vis:1,q:"Which piece completes the pattern?"}}
+function tx(c,d,q,o,a){return{c:c,d:d,t:30,q:q,cur:o.map(function(t,k){return{h:t,ok:k===a}}).sort(function(){return Math.random()-.5})}}
+
+// ---------- IQ TEST ----------
+var Q=[],i=0,pts=0,max=0,cat={},locked=false,tm=null,left=0;
+var TB=[['Numbers',1,'What comes next? 3, 6, 12, 24, ?',['48','36','30','42']],
+['Numbers',1,'What comes next? 2, 3, 5, 7, 11, ?',['13','12','15','14']],
+['Numbers',1,'What comes next? 1, 4, 9, 16, 25, ?',['36','30','32','49']],
+['Numbers',2,'What comes next? 2, 6, 12, 20, 30, ?',['42','40','44','36']],
+['Numbers',2,'What comes next? 100, 50, 25, 12.5, ?',['6.25','6','7.5','5']],
+['Numbers',3,'What comes next? 5, 10, 20, 35, 55, ?',['80','75','85','90']],
+['Numbers',3,'What comes next? 1, 2, 6, 24, 120, ?',['720','240','600','480']],
+['Words',1,'Hot is to cold as up is to ...',['Down','High','Sky','Top']],
+['Words',1,'Book is to reading as fork is to ...',['Eating','Cooking','Kitchen','Spoon']],
+['Words',2,'Which word means the OPPOSITE of scarce?',['Abundant','Rare','Tiny','Costly']],
+['Words',2,'Which does NOT belong? Triangle, Square, Circle, Cube',['Cube','Triangle','Square','Circle']],
+['Words',3,'Which does NOT belong? Violin, Cello, Trumpet, Harp',['Trumpet','Violin','Cello','Harp']],
+['Logic',1,'Tom is taller than Sam. Sam is taller than Raj. Who is the shortest?',['Raj','Tom','Sam','Cannot tell']],
+['Logic',2,'All bloops are razzies. All razzies are lazzies. Are all bloops definitely lazzies?',['Yes','No','Only some','Cannot tell']],
+['Logic',2,'A farmer has 17 sheep. All but 9 run away. How many are left?',['9','8','17','0']],
+['Logic',3,'Ana finished after Cara but before Ben. Dev finished last. Eli finished before Cara. Who came third?',['Ana','Cara','Ben','Eli']],
+['Logic',3,'A bat and ball cost $1.10 total. The bat costs $1.00 more than the ball. How much is the ball?',['5 cents','10 cents','15 cents','1 cent']],
+['Logic',3,'5 machines make 5 items in 5 minutes. How long for 100 machines to make 100 items?',['5 minutes','100 minutes','20 minutes','1 minute']]];
+function shuf(a){return a.slice().sort(function(){return Math.random()-.5})}
+function iqStart(){
+SH=shuf(SH);COL=shuf(COL);
+var P=shuf(PZ).slice(0,6).map(build),T=shuf(TB).slice(0,6).map(function(t){return tx(t[0],t[1],t[2],t[3],0)});
+Q=shuf(P.concat(T)).sort(function(a,b){return a.d-b.d});
+i=0;pts=0;max=0;cat={};iqShow()}
+function iqShow(){
+clearInterval(tm);
+if(i>=Q.length){iqEnd();return}
+var x=Q[i];locked=false;left=x.t;
+var h='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><div class="note">Question '+(i+1)+' of '+Q.length+' · '+x.c+' · '+"⭐".repeat(x.d)+' · ⏱ <b id="tl">'+left+'</b>s</div>';
+if(x.mat)h+=x.mat;
+h+='<div class="q">'+x.q+'</div><div class="opts'+(x.vis?" vis":"")+'">';
+x.cur.forEach(function(o,k){h+='<button class="opt" onclick="pick('+k+')">'+o.h+'</button>'});
+document.getElementById("iqbox").innerHTML=h+'</div><div class="note" id="fb"></div>';
+tm=setInterval(function(){left--;var e=document.getElementById("tl");if(e)e.textContent=left;if(left<=0)pick(-1)},1000);
+}
+function pick(k){
+if(locked)return;locked=true;clearInterval(tm);
+var x=Q[i],bs=document.querySelectorAll("#iqbox .opt"),ok=k>=0&&x.cur[k].ok;
+cat[x.c]=cat[x.c]||[0,0];cat[x.c][1]+=x.d;max+=x.d;
+if(ok){pts+=x.d;cat[x.c][0]+=x.d}
+x.cur.forEach(function(o,j){if(o.ok)bs[j].classList.add("good")});
+if(k>=0&&!ok)bs[k].classList.add("bad");
+document.getElementById("fb").textContent=k<0?"Time is up! ⏰":ok?"Correct ✅":"Not quite ❌";
+setTimeout(function(){i++;iqShow()},1100);
+}
+function erf(x){var s=x<0?-1:1;x=Math.abs(x);var t=1/(1+.3275911*x);return s*(1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x))}
+function iqEnd(){
+award(pts);boom();var p=pts/max,iq=Math.round(70+p*75),pc=Math.round(50*(1+erf((iq-100)/15/Math.SQRT2)));
+pc=Math.min(99,Math.max(1,pc));
+var lab=iq>=130?"Very superior":iq>=120?"Superior":iq>=110?"High average":iq>=90?"Average":iq>=80?"Low average":"Below average (keep practicing!)";
+var h='<div class="res"><div>Weighted score: '+pts+' / '+max+'</div><div class="n">IQ ≈ '+iq+'</div><p><b>'+lab+'</b><br>Better than about '+pc+'% of people (estimate)</p>';
+Object.keys(cat).forEach(function(c){var v=cat[c],pr=Math.round(v[0]/v[1]*100);h+='<div class="cat"><b>'+c+'</b><div class="bar"><i style="width:'+pr+'%"></i></div>'+pr+'%</div>'});
+document.getElementById("iqbox").innerHTML=h+'<p class="note">This is a short practice quiz. Real IQ tests are longer and given by professionals, so treat this score as an estimate.</p><button class="big" onclick="iqStart()">Try again 🔁</button></div>';
+}
+iqStart();
+
+// ---------- ROCK PAPER SCISSORS ----------
+var RE=['✊','✋','✌️'],RN=['Rock','Paper','Scissors'],rY=0,rB=0,rOver=0;
+function pop(id){var e=document.getElementById(id);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function rps(k){
+if(rOver)return;
+var b=Math.floor(Math.random()*3),m;
+document.getElementById('rh').textContent=RE[k];document.getElementById('rb').textContent=RE[b];pop('rh');pop('rb');
+if(k==b)m='Draw! Great minds think alike 🤝';
+else if((k+1)%3==b){rB++;m=RN[b]+' beats '+RN[k]+'. Robot scores! 🤖'}
+else{rY++;m=RN[k]+' beats '+RN[b]+'. Point for you! 🎉'}
+document.getElementById('ry').textContent=rY;document.getElementById('rbt').textContent=rB;
+if(rY==5||rB==5){rOver=1;if(rY==5){award(5);boom()}m=rY==5?'🏆 YOU WIN! You beat the robot!':'🤖 Robot wins this time. Try again!';document.getElementById('rr').style.display='block'}
+document.getElementById('rm').textContent=m}
+function rpsReset(){rY=0;rB=0;rOver=0;document.getElementById('ry').textContent=0;document.getElementById('rbt').textContent=0;document.getElementById('rh').textContent='❔';document.getElementById('rb').textContent='❔';document.getElementById('rm').textContent='Pick your move!';document.getElementById('rr').style.display='none'}
+
+// ---------- GRID MEMORY ----------
+function award(n){}
+function boom(){var E=['🎉','✨','🎊','⭐','💖','🌈'],d=document.createElement('div'),h='';for(var k=0;k<30;k++)h+='<span class=cf style=left:'+Math.round(Math.random()*95)+'%;animation-delay:'+(Math.random()*.6).toFixed(2)+'s>'+E[k%6]+'</span>';d.innerHTML=h;document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+(function(){var E=['🔮','🧠','✨','🌈','🎉','⚡','🦄','🍭','🌀','💫','🎲','🧩'],h='';for(var k=0;k<14;k++)h+='<span class=fl style=left:'+Math.round(Math.random()*95)+'%;animation-duration:'+(9+Math.random()*10).toFixed(1)+'s;animation-delay:-'+(Math.random()*15).toFixed(1)+'s>'+E[k%12]+'</span>';var d=document.createElement('div');d.innerHTML=h;document.body.appendChild(d)})();
+var gL=1,gLives=3,gSet=[],gOK=0,gShow=false,gBest=0;
+function gStart(){gL=1;gLives=3;gRound()}
+function gRound(){
+var h='';for(var k=0;k<16;k++)h+='<button class=cell id=gc'+k+' onclick=gTap('+k+')></button>';
+document.getElementById('pads').innerHTML=h;
+gSet=shuf([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]).slice(0,gL+2);gOK=0;gShow=true;
+document.getElementById('sm').textContent='Memorize the glowing tiles! 👀 Level '+gL+' '+'❤️'.repeat(gLives);
+gSet.forEach(function(k){document.getElementById('gc'+k).classList.add('lit')});
+setTimeout(function(){gSet.forEach(function(k){document.getElementById('gc'+k).classList.remove('lit')});gShow=false;document.getElementById('sm').textContent='Tap the tiles you saw! 👆 Level '+gL+' '+'❤️'.repeat(gLives)},1000+gL*150)}
+function gTap(k){
+var c=document.getElementById('gc'+k);
+if(gShow||!gSet.length||c.classList.contains('ok')||c.classList.contains('bad'))return;
+if(gSet.indexOf(k)>=0){c.classList.add('ok');gOK++;
+if(gOK==gSet.length){award(3);gBest=gL;gL++;gShow=true;document.getElementById('sm').textContent='Perfect! 🎉 Next level...';setTimeout(gRound,900)}}
+else{c.classList.add('bad');gLives--;
+if(gLives<=0){gSet=[];document.getElementById('sm').textContent='Game over 💀 You reached level '+gL+'. Best cleared: '+gBest+' 🏆';return}
+document.getElementById('sm').textContent='Wrong! 💥 '+'❤️'.repeat(gLives)+' left'}}
+</script>
+</body>
+</html>
